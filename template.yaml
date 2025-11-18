@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: 'AWS::Serverless-2016-10-31'
+Description: Serverless file with intentional S3 misconfiguration for scanner testing.
+
+Resources:
+  # The Lambda function itself (minimal setup)
+  MyVulnerableFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler
+      Runtime: nodejs18.x
+      CodeUri: src/
+      MemorySize: 128
+      Timeout: 10
+      # Intentionally over-permissive IAM role (secondary misconfig)
+      Policies:
+        - Statement:
+            Effect: Allow
+            Action: 's3:*' # Granting full S3 access
+            Resource: '*'
+            
+  # The intentionally misconfigured resource
+  MyVulnerableBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 'bucket-name-1234'
+      AccessControl: PublicReadWrite # <-- HIGH-SEVERITY MISCONFIGURATION: Allows public read and write access
